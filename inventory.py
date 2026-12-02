@@ -5,6 +5,7 @@ import json
 import os
 import stat
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -44,11 +45,36 @@ def inventory(directory):
     }
 
 
+def input_directory():
+    print("Directory: ", end="", file=sys.stderr, flush=True)
+    return input().strip()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path, help="Directory to inventory")
+    parser.add_argument("directory", nargs="?", type=Path, help="Directory to inventory")
     parser.add_argument("-o", "--output", type=Path, help="Create a new JSON report file")
+    parser.add_argument("--animate", action="store_true", help="Show progress on a terminal")
     args = parser.parse_args()
+    if args.directory is None:
+        if not sys.stdin.isatty():
+            parser.error("provide a directory when running without a terminal")
+        print("+-----------------------------------+", file=sys.stderr)
+        print("|  EVIDENCE COLLECTOR / INVENTORY   |", file=sys.stderr)
+        print("+-----------------------------------+", file=sys.stderr)
+        try:
+            directory = input_directory()
+        except (EOFError, KeyboardInterrupt):
+            parser.exit(130, "\nInventory cancelled.\n")
+        if not directory:
+            parser.error("enter a directory")
+        args.directory = Path(directory)
+    if args.animate and sys.stderr.isatty():
+        print("Preparing inventory", end="", file=sys.stderr, flush=True)
+        for _ in range(3):
+            time.sleep(0.12)
+            print(".", end="", file=sys.stderr, flush=True)
+        print(file=sys.stderr)
     try:
         report = inventory(args.directory.resolve(strict=True))
         result = json.dumps(report, indent=2) + "\n"

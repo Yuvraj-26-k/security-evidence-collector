@@ -58,6 +58,8 @@ python inventory.py "C:\Evidence" --output inventory.json
 
 The versioned report records the collection time, file names, extensions, byte sizes, and modification times in UTC. The scan is shallow and records metadata for matching regular files without following file symlinks. The output option requires a new filename. If an entry cannot be inspected, the report includes it in `errors` and the command exits with status 1.
 
+Run `python inventory.py --animate` in a terminal to show the ASCII banner, prompt for a directory, and display a brief animation on stderr. JSON stays on stdout.
+
 Use `python security.py` to open the original interactive menu.
 
 ## Sample Workflow
