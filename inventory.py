@@ -63,12 +63,21 @@ def main():
         print("|  EVIDENCE COLLECTOR / INVENTORY   |", file=sys.stderr)
         print("+-----------------------------------+", file=sys.stderr)
         try:
-            directory = input_directory()
+            while True:
+                print("\n[1] Inventory a directory  [0] Exit", file=sys.stderr)
+                print("> ", end="", file=sys.stderr, flush=True)
+                choice = input().strip()
+                if choice in {"", "0"}:
+                    return 0
+                if choice == "1":
+                    directory = input_directory()
+                    if directory:
+                        args.directory = Path(directory)
+                        break
+                else:
+                    print("Choose 1 or 0.", file=sys.stderr)
         except (EOFError, KeyboardInterrupt):
-            parser.exit(130, "\nInventory cancelled.\n")
-        if not directory:
-            parser.error("enter a directory")
-        args.directory = Path(directory)
+            return 0
     if args.animate and sys.stderr.isatty():
         print("Preparing inventory", end="", file=sys.stderr, flush=True)
         for _ in range(3):
